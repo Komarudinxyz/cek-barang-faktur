@@ -114,7 +114,7 @@ function render(){
  if(view==='scan'){
   h=`<div class="scanwrap"><div class="scantabs"><button onclick="document.getElementById('bc').focus()">⌖ Scan barang</button><button class="on" onclick="startScan()">▦ Scan barcode</button></div>
   <div class="frame"><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div><div class="laser"></div><div id="reader"></div></div>
-  <button class="big" style="margin-top:12px;background:#0f766e" onclick="startScan()">📷 Buka Kamera</button>
+  
   <p><small>Atau ketik barcode / PLU manual:</small></p>
   <div class="row"><input id="bc" inputmode="numeric" placeholder="Barcode / PLU"><button onclick="cariKode(document.getElementById('bc').value)">Cari</button></div>
   <div id="scanmsg"></div></div><div id="scanhasil">${hasilScan||''}</div>`;
@@ -212,7 +212,7 @@ function parseRows(rows){
  return Object.values(agg);
 }
 function loadScript(src){return new Promise((res,rej)=>{let s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();if(view==='scan')setTimeout(startScan,300)});
 $('#fak').onchange=e=>{DB.aktif=+e.target.value;selKont=null;save();render()};
 render();
 
