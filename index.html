@@ -165,10 +165,13 @@ window.cariKode=code=>{code=(code||'').trim();if(!code)return;
 let scanner=null;
 window.startScan=async()=>{
  try{
-  if(!scanner)scanner=new Html5Qrcode('reader');
-  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:160}},
+  if(scanner){try{await scanner.stop()}catch(e){} try{scanner.clear()}catch(e){} scanner=null}
+  document.getElementById('reader').innerHTML='';
+  scanner=new Html5Qrcode('reader');
+  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},
    async txt=>{try{await scanner.stop()}catch(e){} cariKode(txt)},()=>{});
- }catch(e){document.getElementById('scanmsg').innerHTML='<p>Kamera tidak bisa dibuka. Pastikan dibuka lewat HTTPS (GitHub Pages/Netlify) dan izin kamera diizinkan. Ketik barcode manual saja bro.</p>'}
+  let m=document.getElementById('scanmsg');if(m)m.innerHTML='';
+ }catch(e){let m=document.getElementById('scanmsg');if(m)m.innerHTML='<p>Kamera belum kebuka bro. Ketuk menu Scan sekali lagi, atau izinkan kamera di pengaturan browser.</p>'}
 };
 async function uploadFile(e){
  let f=e.target.files[0];if(!f)return;let msg=$('#upmsg');msg.textContent='Membaca file...';
