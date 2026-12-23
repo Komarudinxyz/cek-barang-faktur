@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cek Barang Faktur KG70</title>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<!-- Scan barcode: kamera bawaan browser, sama seperti DS BHAYANGKARA -->
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#f4f4f5;color:#111}
 header{background:#c00;color:#fff;padding:12px}header b{font-size:18px}
@@ -29,8 +29,8 @@ small{color:#555}.prog{height:10px;background:#eee;border-radius:99px;overflow:h
 .scantabs{display:flex;gap:10px;margin-bottom:14px}
 .scantabs button{flex:1;padding:11px;border-radius:18px;font-size:16px;font-weight:800;background:linear-gradient(90deg,#dc2626,#ea580c);color:#fff;border:2px solid transparent}
 .scantabs button.on{background:#0b2230;border-color:#2dd4bf;color:#5eead4}
-.frame{position:relative;background:#000;border-radius:8px;overflow:hidden;height:210px}
-.frame video{width:100%;height:210px;object-fit:cover;display:block}#reader{height:210px}#qr-shaded-region{display:none!important}
+.frame{position:relative;background:#000;border-radius:16px;overflow:hidden;height:min(58vh,420px);min-height:260px}
+.frame video{width:100%;height:100%;object-fit:cover;display:block}#reader{height:210px}#qr-shaded-region{display:none!important}
 .corner{position:absolute;width:38px;height:38px;border:5px solid #2dd4bf;z-index:3;pointer-events:none}
 .c1{top:6px;left:6px;border-right:0;border-bottom:0;border-radius:18px 0 0 0}
 .c2{top:6px;right:6px;border-left:0;border-bottom:0;border-radius:0 18px 0 0}
@@ -38,7 +38,7 @@ small{color:#555}.prog{height:10px;background:#eee;border-radius:99px;overflow:h
 .c4{bottom:6px;right:6px;border-left:0;border-top:0;border-radius:0 0 18px 0}
 .laser{position:absolute;left:5%;right:5%;height:4px;background:#f43f5e;box-shadow:0 0 14px #f43f5e;z-index:2;animation:laser 2.2s ease-in-out infinite alternate;pointer-events:none}
 @keyframes laser{from{top:12%}to{top:86%}}
-#reader{border:0!important}#reader img{display:none}
+.scanbtns{display:flex;gap:10px;margin-top:12px}.scanbtns button{flex:1;padding:14px;border-radius:14px;font-size:15px}.scanbtns .foto{background:#0b2230;color:#5eead4;border:2px solid #2dd4bf}.scanbtns .ulang{background:linear-gradient(90deg,#dc2626,#ea580c);color:#fff;border:0}#scanmsg{min-height:22px;text-align:center;font-weight:700}
 </style></head><body>
 <header><b>CEK BARANG FAKTUR KG70</b><div id="sub"></div><div id="sum"></div><div style="margin-top:6px"><span class="badge" style="background:#22c55e;color:#fff">PAS = hijau</span> <span class="badge" style="background:#facc15">SJI lebih = kuning</span> <span class="badge" style="background:#ef4444;color:#fff">BTA kurang = merah</span> <span class="badge">Belum = putih</span></div></header>
 <nav>
@@ -113,11 +113,11 @@ function render(){
  }
  if(view==='scan'){
   h=`<div class="scanwrap"><div class="scantabs"><button onclick="document.getElementById('bc').focus()">⌖ Scan barang</button><button class="on" onclick="startScan()">▦ Scan barcode</button></div>
-  <div class="frame"><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div><div class="laser"></div><div id="reader"></div></div>
+  <div class="frame"><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div><div class="laser"></div><video id="scanVideo" playsinline muted autoplay></video></div>
   
   <p><small>Atau ketik barcode / PLU manual:</small></p>
   <div class="row"><input id="bc" inputmode="numeric" placeholder="Barcode / PLU"><button onclick="cariKode(document.getElementById('bc').value)">Cari</button></div>
-  <div id="scanmsg"></div></div><div id="scanhasil">${hasilScan||''}</div>`;
+  <p id="scanmsg" style="color:#5eead4">Menyalakan kamera...</p><div class="scanbtns"><button type="button" class="foto" id="btnFoto">📷 Ambil foto barcode</button><button type="button" class="ulang" id="btnUlang">↻ Ulangi kamera</button></div><input type="file" id="fotoScan" accept="image/*" capture="environment" style="display:none"></div><div id="scanhasil">${hasilScan||''}</div>`;
  }
  if(view==='cari'){
   h=`<div class="card"><input id="q" placeholder="Cari nama barang / PLU / barcode" oninput="cariBarang(this.value)"><div id="hasil"></div></div>`;
@@ -162,18 +162,7 @@ window.cariKode=code=>{code=(code||'').trim();if(!code)return;
  else if(BARCODES[code])hasilScan=`<div class="card">Barcode dikenal (PLU ${plu}) tapi barangnya tidak ada di faktur ini.</div>`;
  else hasilScan=`<div class="card">Barcode/PLU ${code} tidak ketemu bro. Coba menu Cari.</div>`;
  render();setTimeout(()=>{let q=document.querySelector('#scanhasil .qty');if(q){q.focus();q.select()}},100);};
-let scanner=null;
-window.startScan=async()=>{
- try{
-  if(scanner){try{await scanner.stop()}catch(e){} try{scanner.clear()}catch(e){} scanner=null}
-  document.getElementById('reader').innerHTML='';
-  scanner=new Html5Qrcode('reader');
-  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},
-   async txt=>{try{await scanner.stop()}catch(e){} cariKode(txt)},()=>{});
-  let m=document.getElementById('scanmsg');if(m)m.innerHTML='';
- }catch(e){let m=document.getElementById('scanmsg');if(m)m.innerHTML='<p>Kamera belum kebuka bro. Ketuk menu Scan sekali lagi, atau izinkan kamera di pengaturan browser.</p>'}
-};
-async function uploadFile(e){
+let scanStream=null,scanTimer=null,scanReader=null,scanJalan=false; function scanStatus(t){let el=document.getElementById('scanmsg');if(el)el.textContent=t} function stopScan(){scanJalan=false;if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(scanReader){try{scanReader.reset()}catch(e){}scanReader=null}if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}let v=document.getElementById('scanVideo');if(v)v.srcObject=null} function hasilBarcode(txt){if(!txt)return;stopScan();cariKode(String(txt).trim())} function muatZxing(){return new Promise((res,rej)=>{if(window.ZXing)return res();let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})} async function scanFoto(file){scanStatus('Membaca foto barcode...');try{let fmt=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];if('BarcodeDetector' in window){let bmp=await createImageBitmap(file);let r=await new BarcodeDetector({formats:fmt}).detect(bmp);if(r&&r[0])return hasilBarcode(r[0].rawValue);throw new Error('tidak terbaca')}await muatZxing();let img=new Image();img.src=URL.createObjectURL(file);await img.decode();let r=await new ZXing.BrowserMultiFormatReader().decodeFromImageElement(img);hasilBarcode(r.getText())}catch(e){scanStatus('Barcode di foto tidak terbaca. Coba foto lebih dekat dan terang, atau ketik PLU manual.');if(!scanStream)startScan()}} window.startScan=async()=>{ let v=document.getElementById('scanVideo');if(!v)return; let bf=document.getElementById('btnFoto'),bu=document.getElementById('btnUlang'),fi=document.getElementById('fotoScan'); if(bf&&fi)bf.onclick=()=>fi.click();if(bu)bu.onclick=()=>startScan();if(fi)fi.onchange=()=>{if(fi.files[0])scanFoto(fi.files[0])}; stopScan();scanStatus('Menyalakan kamera...'); try{ scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false}); v.srcObject=scanStream;await v.play();scanJalan=true;scanStatus('Arahkan kamera ke barcode'); if('BarcodeDetector' in window){let det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});scanTimer=setInterval(async()=>{if(!scanJalan||v.readyState<2)return;try{let r=await det.detect(v);if(r&&r[0])hasilBarcode(r[0].rawValue)}catch(e){}},250)} else{await muatZxing();scanReader=new ZXing.BrowserMultiFormatReader();scanReader.decodeFromVideoElement(v,r=>{if(r)hasilBarcode(r.getText())})} }catch(e){scanStatus('Kamera belum kebuka ('+(e.name||'Error')+'). Izinkan kamera di browser, lalu tekan Ulangi kamera. Atau pakai Ambil foto barcode / ketik PLU manual.')} }; async function uploadFile(e){
  let f=e.target.files[0];if(!f)return;let msg=$('#upmsg');msg.textContent='Membaca file...';
  try{
   let items=[],no=f.name.replace(/\.[^.]+$/,''),toko='KG70';
@@ -215,7 +204,7 @@ function parseRows(rows){
  return Object.values(agg);
 }
 function loadScript(src){return new Promise((res,rej)=>{let s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();if(view==='scan')setTimeout(startScan,300)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v!=='scan'&&typeof stopScan==='function')stopScan();view=b.dataset.v;render();if(view==='scan')setTimeout(startScan,300)});
 $('#fak').onchange=e=>{DB.aktif=+e.target.value;selKont=null;save();render()};
 render();
 
