@@ -61,7 +61,11 @@ function itemHTML(it){
  <button ${lock?'disabled':''} onclick="setQty('${k}')">Set Total</button>
  <button ${lock?'disabled':''} onclick="pas('${k}',${it[3]})">PAS</button>
  <button ${lock?'disabled':''} onclick="hapus('${k}')">Hapus</button></div></div>`}
-window.adj=(k,d)=>{let v=parseInt(document.getElementById('q_'+CSS.escape(k)).value)||1;F().cek[k]=Math.max(0,(F().cek[k]||0)+d*v);save();render()};
+window.adj=async(k,d)=>{let v=parseInt(document.getElementById('q_'+CSS.escape(k)).value)||1;let delta=d*v;
+ F().cek[k]=Math.max(0,(F().cek[k]||0)+delta);localStorage.setItem('cekbarang',JSON.stringify(DB));render();
+ try{let parts=k.split('|');let r=await sb('rpc/tambah_qty',{method:'POST',body:JSON.stringify({p_id:F().no+'|'+k,p_faktur:F().no,p_kontainer:parts[0],p_plu:parts[1],p_delta:delta})});
+  let total=await r.json();F().cek[k]=total;lastPushed[k]=total;localStorage.setItem('cekbarang',JSON.stringify(DB));render();
+ }catch(e){console.warn('rpc',e);pushSync()}};
 window.setQty=k=>{let v=parseInt(document.getElementById('q_'+CSS.escape(k)).value);if(isNaN(v))return;F().cek[k]=Math.max(0,v);save();render()};
 window.pas=(k,q)=>{F().cek[k]=q;save();render()};
 window.hapus=k=>{delete F().cek[k];save();render()};
