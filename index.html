@@ -66,12 +66,12 @@ function itemHTML(it){
  let k=it[0]+'|'+it[1],c=F().cek[k],st=status(it),lock=F().finalAll||F().finalKont[it[0]];
  return `<div class="card item ${st[1]}"><b>${it[2]}</b><br><small>PLU ${it[1]} • ${it[0]}${rak(it[1])?' • Rak '+rak(it[1]):''}</small>
  <div class="row" style="margin-top:8px"><div>Faktur<br><b style="font-size:22px">${it[3]}</b></div>
- <div>Fisik<br><b style="font-size:22px">${c===undefined?'-':c}</b></div>
+ <div>Tersimpan<br><b style="font-size:22px">${c===undefined?'-':c}</b></div>
  <div><span class="badge">${st[0]}</span></div></div>
  <div class="row" style="margin-top:8px">
  <button ${lock?'disabled':''} onclick="adj('${k}',-1)">− Kurang</button>
  <input class="qty" type="number" inputmode="numeric" id="q_${CSS.escape(k)}" placeholder="qty" onkeydown="if(event.key==='Enter')adj('${k}',1)">
- <button ${lock?'disabled':''} onclick="adj('${k}',1)">+ Tambah</button></div>
+ <button ${lock?'disabled':''} onclick="adj('${k}',1)" style="background:#16a34a;color:#fff;border:0">💾 Simpan</button></div>
  <div class="row" style="margin-top:6px">
  <button ${lock?'disabled':''} onclick="setQty('${k}')">Set Total</button>
  <button ${lock?'disabled':''} onclick="pas('${k}',${it[3]})">PAS</button>
